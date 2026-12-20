@@ -297,3 +297,18 @@ body.high-contrast {
   .driver-card > div:nth-child(2) strong { font-size: 16px; }
   .analysis-grid { grid-template-rows: 330px 320px 170px 140px; }
 }
+
+/* Archive photograph in the timing-room header. */
+@media (min-width: 781px) {
+  .topbar { grid-template-columns: 238px minmax(0, 1fr) 196px; }
+  .top-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 8px; }
+}
+@media (min-width: 781px) and (max-width: 1050px) {
+  .topbar { grid-template-columns: 210px minmax(0, 1fr) 196px; }
+}
+.archive-photo { display: flex; align-items: center; gap: 7px; color: var(--muted); text-decoration: none; font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
+.archive-photo img { width: 96px; height: 44px; object-fit: cover; border: 1px solid var(--line); border-radius: 3px; }
+.archive-photo:hover { color: var(--text); }
+@media (max-width: 780px) {
+  .archive-photo { display: none; }
+}
