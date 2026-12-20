@@ -1,0 +1,6 @@
+tif1==0.11.3
+numpy
+pandas
+matplotlib
+fastapi
+uvicorn[standard]

@@ -1,0 +1,190 @@
+<!--
+THESIS: A racing timing room, not a sports landing page.
+OWN-WORLD: Near-black graphite, signal red, cyan/coral driver channels, compact broadcast data.
+STORY: The visitor selects a session, sees the lap comparison, and identifies exactly where time is gained.
+FIRST VIEWPORT: Header, session control rail, speed trace, and circuit map within one dense analysis frame.
+FORM: Operate dashboard; continuous instrument panel; committed to race-control telemetry.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lapline — F1 telemetry</title>
+    <meta name="description" content="Compare Formula 1 driver laps with historical telemetry." />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Lapline home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>LAPLINE</span>
+        </a>
+        <div class="event-name" id="eventName">2021 Abu Dhabi Grand Prix</div>
+        <div class="top-actions">
+          <button class="icon-button" id="themeButton" type="button" aria-label="Toggle contrast">◐</button>
+        </div>
+      </header>
+
+      <aside class="control-rail" aria-label="Session controls">
+        <div class="control-heading">
+          <span>Session</span>
+          <span class="live-dot"><i></i> HISTORICAL</span>
+        </div>
+        <form id="compareForm">
+          <label>
+            <span>Year</span>
+            <input id="year" name="year" type="number" min="2018" max="2026" value="2021" />
+          </label>
+          <label>
+            <span>Grand Prix</span>
+            <input id="event" name="event" type="text" value="Abu Dhabi" autocomplete="off" />
+          </label>
+          <label>
+            <span>Session</span>
+            <select id="session" name="session">
+              <option value="R">Race</option>
+              <option value="Q">Qualifying</option>
+              <option value="S">Sprint</option>
+              <option value="FP1">Practice 1</option>
+              <option value="FP2">Practice 2</option>
+              <option value="FP3">Practice 3</option>
+            </select>
+          </label>
+          <div class="driver-grid">
+            <label>
+              <span><b class="driver-swatch driver-a"></b> Driver A</span>
+              <input id="driverA" name="driver_a" type="text" value="VER" maxlength="3" />
+            </label>
+            <label>
+              <span><b class="driver-swatch driver-b"></b> Driver B</span>
+              <input id="driverB" name="driver_b" type="text" value="HAM" maxlength="3" />
+            </label>
+          </div>
+          <label>
+            <span>Lap</span>
+            <input id="lap" name="lap" type="text" value="fastest" list="lapOptions" />
+            <datalist id="lapOptions">
+              <option value="fastest"></option>
+              <option value="58"></option>
+            </datalist>
+          </label>
+          <button class="compare-button" id="compareButton" type="submit">
+            <span>Compare laps</span>
+            <b aria-hidden="true">↗</b>
+          </button>
+        </form>
+        <div class="source-status" id="sourceStatus">
+          <span class="status-dot"></span>
+          <div>
+            <b>Timing source</b>
+            <small id="sourceText">Historical source</small>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section class="summary-row" aria-label="Lap summary">
+          <article class="driver-card driver-card-a">
+            <div class="driver-code" id="driverACode">VER</div>
+            <div>
+              <span>Lap time</span>
+              <strong id="driverATime">1:26.103</strong>
+            </div>
+            <dl>
+              <div><dt>Lap</dt><dd id="driverALap">—</dd></div>
+              <div><dt>Tyre</dt><dd id="driverATyre">SOFT</dd></div>
+              <div><dt>Top</dt><dd id="driverASpeed">346</dd></div>
+            </dl>
+          </article>
+          <article class="delta-card">
+            <span id="deltaLabel">VER leads</span>
+            <strong id="deltaTime">+0.512 s</strong>
+            <div class="delta-rule"><i id="deltaRule"></i></div>
+          </article>
+          <article class="driver-card driver-card-b">
+            <div class="driver-code" id="driverBCode">HAM</div>
+            <div>
+              <span>Lap time</span>
+              <strong id="driverBTime">1:26.615</strong>
+            </div>
+            <dl>
+              <div><dt>Lap</dt><dd id="driverBLap">—</dd></div>
+              <div><dt>Tyre</dt><dd id="driverBTyre">SOFT</dd></div>
+              <div><dt>Top</dt><dd id="driverBSpeed">342</dd></div>
+            </dl>
+          </article>
+        </section>
+
+        <section class="analysis-grid">
+          <article class="panel speed-panel">
+            <header class="panel-header">
+              <div>
+                <span class="panel-index">01</span>
+                <h1>Speed trace</h1>
+              </div>
+              <div class="legend" id="speedLegend">
+                <span><i class="legend-a"></i>VER</span>
+                <span><i class="legend-b"></i>HAM</span>
+              </div>
+            </header>
+            <div class="chart-wrap">
+              <svg id="speedChart" role="img" aria-label="Two driver speed traces over lap distance"></svg>
+              <div class="chart-tooltip" id="speedTooltip" hidden></div>
+            </div>
+          </article>
+
+          <article class="panel map-panel">
+            <header class="panel-header">
+              <div>
+                <span class="panel-index">02</span>
+                <h2>Race line</h2>
+              </div>
+              <button class="map-toggle" id="mapToggle" type="button">VER <span>⌄</span></button>
+            </header>
+            <div class="map-wrap">
+              <svg id="trackMap" role="img" aria-label="Speed-coloured circuit map"></svg>
+            </div>
+            <div class="speed-scale"><span>Slow</span><i></i><span>Fast</span></div>
+          </article>
+
+          <article class="panel gap-panel">
+            <header class="panel-header">
+              <div>
+                <span class="panel-index">03</span>
+                <h2>Gap to leader</h2>
+              </div>
+              <span class="gap-unit">seconds</span>
+            </header>
+            <div class="chart-wrap gap-chart-wrap">
+              <svg id="gapChart" role="img" aria-label="Time gap over lap distance"></svg>
+            </div>
+          </article>
+
+          <article class="panel gain-panel">
+            <header class="panel-header">
+              <div>
+                <span class="panel-index">04</span>
+                <h2>Biggest gain</h2>
+              </div>
+            </header>
+            <div class="gain-content">
+              <div>
+                <span id="gainDriver">VER</span>
+                <strong id="gainSeconds">+0.184 s</strong>
+              </div>
+              <div class="gain-range">
+                <span id="gainFrom">4,120 m</span>
+                <i></i>
+                <span id="gainTo">4,620 m</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>
